@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A personal study game for an English unit on A Christmas Carol: Scrooge and Marley, Act I.">
+<meta name="theme-color" content="#1b2a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scrooge Act I">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Scrooge &amp; Marley: Act I</title>
+<style>
+:root{
+  --bg:#1b2a22; --bg2:#22362b; --panel:#fbf6ea; --ink:#2b2118; --muted:#6f6253;
+  --line:#e6dcc6; --accent:#a3262a; --accent-ink:#ffffff;
+  --warm:#b8862a; --bad:#a3262a; --good:#2f7d4a; --gold:#d4a73c;
+  --chip:#efe5cf; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.5 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 .sub{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer}
+.ghost{
+  background:transparent;border:1.5px solid var(--line);color:var(--muted);
+  border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;
+}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;
+}
+.hidden{display:none !important}
+
+/* ---- start screen ---- */
+.hero{text-align:center;padding:30px 22px 26px}
+.hero h2{margin:0 0 8px;font-size:27px;letter-spacing:-.02em}
+.hero p{margin:0 auto 20px;max-width:46ch;color:var(--muted)}
+.big{
+  background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;
+  padding:14px 30px;font-size:17px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.14);
+}
+.big:active{transform:translateY(2px);box-shadow:none}
+.big.alt{background:var(--chip);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
+.picker{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+.picklabel{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.deckhead{font-size:19px;letter-spacing:-.01em;margin:30px 0 2px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.deckhead:first-child{margin-top:0}
+.bydeck{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.missed .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block}
+
+/* ---- play screen ---- */
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pill{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.pill.streak{color:var(--warm)}
+.track{height:9px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.track>i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
+.qtype{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin:0 0 18px;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:11px;text-align:left;width:100%;
+  background:var(--panel);border:1.5px solid var(--line);border-radius:12px;
+  padding:13px 15px;color:var(--ink);font-size:16px;line-height:1.4;transition:.12s;
+}
+.opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(2px)}
+.opt:disabled{cursor:default}
+.key{
+  flex:0 0 24px;height:24px;border-radius:7px;background:var(--chip);
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);
+}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.opt.sel .key{background:var(--accent);color:var(--accent-ink)}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.opt.right .key{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt.wrong .key{background:var(--bad);color:#fff}
+
+/* ---- click-the-word questions ---- */
+.opts.tokens{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.opt.tok{
+  display:inline-flex;width:auto;align-items:center;gap:0;
+  padding:9px 11px;border-radius:9px;font-size:17px;line-height:1.2;
+}
+.opt.tok:hover:not(:disabled){transform:translateY(-2px)}
+.opt.tok.punc{padding:9px 9px;font-weight:800}
+
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+input[type=text]{
+  font:inherit;width:100%;padding:13px 15px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+.feedback{margin-top:16px;border-radius:12px;padding:14px 16px;border-left:5px solid var(--good);background:var(--chip)}
+.feedback.no{border-left-color:var(--bad)}
+.feedback b{display:block;margin-bottom:3px}
+.feedback p{margin:0;font-size:15px;color:var(--muted)}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+
+/* ---- results ---- */
+.score{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:6px 0 2px}
+.missed{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;text-align:left}
+.missed h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.missed li{margin-bottom:9px;font-size:15px}
+
+/* ---- study ---- */
+.study h3{margin:24px 0 8px;font-size:16px;color:var(--accent);letter-spacing:.01em}
+.study h3:first-child{margin-top:0}
+.study dl{margin:0}
+.study dt{font-weight:700;margin-top:12px}
+.study dd{margin:2px 0 0;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+footer{margin-top:22px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:480px){
+  .q{font-size:19px} .hero h2{font-size:23px} .score{font-size:44px} .opt.tok{font-size:16px;padding:8px 9px}
+}
+
+/* ---- theme: Victorian Christmas ---- */
+body{
+  background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 70%) fixed;
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-12px;color:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+@media (prefers-reduced-motion: reduce){.snow{display:none}}
+.wrap{position:relative;z-index:1}
+header.top{display:block;text-align:center;color:#f4ead2;margin-bottom:18px}
+header.top .icons{font-size:34px}
+header.top h1{font-size:clamp(28px,5vw,44px);margin:6px 0 4px;letter-spacing:.5px}
+header.top h1 span{color:var(--gold)}
+header.top p{margin:0;color:#cdbf9f;font-style:italic}
+.card{border:3px solid var(--gold)}
+.big.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+footer{color:#a9997a}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="icons">&#x1F56F;&#xFE0F; &#x1F3A9; &#x1F47B;</div>
+    <h1>Bah! <span>Quiz-bug!</span></h1>
+    <p>A Christmas Carol: Scrooge &amp; Marley &mdash; Act I study game</p>
+    <button class="ghost hidden" id="themeBtn" aria-hidden="true"></button>
+  </header>
+
+  <!-- START -->
+  <section id="start" class="card hero">
+    <h2>How well do you know Act I?</h2>
+    <p>Answer questions from the class study set, then take a second pass at anything you miss.</p>
+    <p class="picklabel">What do you want to study?</p>
+    <div class="picker" id="picker"></div>
+    <p class="picklabel" style="margin-top:16px">How long?</p>
+    <div class="modes">
+      <button class="ghost" id="lenQuick" data-len="12" aria-pressed="true">Quick round</button>
+      <button class="ghost" id="lenAll" data-len="0">Everything</button>
+    </div>
+    <div class="btnrow">
+      <button class="big" id="playBtn">Start a round</button>
+      <button class="big alt" id="studyBtn">Study guide</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="card hidden">
+    <div class="hud">
+      <span class="pill" id="pos">1 / 12</span>
+      <span class="pill" id="pts">0 pts</span>
+      <span class="pill streak hidden" id="streak">&#128293; 2</span>
+      <span class="spacer"></span>
+      <button class="ghost" id="quitBtn">Quit</button>
+    </div>
+    <div class="track"><i id="bar"></i></div>
+    <div class="qtype" id="qtype">Multiple choice</div>
+    <p class="q" id="qtext"></p>
+    <p class="hint hidden" id="hint"></p>
+    <div class="opts" id="opts"></div>
+    <div class="actions">
+      <button class="big" id="submitBtn">Check</button>
+      <button class="big alt hidden" id="nextBtn">Next &rarr;</button>
+    </div>
+    <div class="feedback hidden" id="fb"><b id="fbTitle"></b><p id="fbWhy"></p></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="done" class="card hero hidden">
+    <h2 id="doneTitle">Round complete!</h2>
+    <div class="score" id="finalScore">0</div>
+    <p id="doneLine">points</p>
+    <p class="bydeck hidden" id="byDeck"></p>
+    <div class="btnrow">
+      <button class="big hidden" id="retryBtn">Retry the misses</button>
+      <button class="big alt" id="againBtn">New round</button>
+      <button class="big alt" id="studyBtn2">Study guide</button>
+    </div>
+    <div class="missed hidden" id="missedBox">
+      <h3>Worth another look</h3>
+      <ul id="missedList"></ul>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="study" class="card study hidden">
+    <div class="hud">
+      <span class="pill">Study guide</span>
+      <span class="spacer"></span>
+      <button class="ghost" id="backBtn">&larr; Back</button>
+    </div>
+    <div id="studyBody"></div>
+  </section>
+
+  <footer>Study game built from one student's class study set for <em>A Christmas Carol: Scrooge and Marley</em>, Act I.<br>
+  Scored answers follow that study set. Where there is more worth knowing, the study guide says so.</footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ *
+ * Content decks. One per part of Act I, plus vocabulary and drama
+ * terms; `n` is the source (set = story study set, vocab, drama). Adding material = appending to a bank, or
+ * appending another deck.
+ * type: mc | tf | multi | type | spot
+ *   mc    - opts[] + a (index)
+ *   tf    - a: true|false
+ *   multi - opts[] + a: [indexes], every right one must be picked
+ *   type  - accept: [...], optional hint; case/punctuation-insensitive
+ *   spot  - tokens[] + a: [indexes]; click every token that belongs
+ *
+ * Scored answers follow the study set. Anything the wider record tells
+ * differently goes in that deck's study guide under “Worth knowing”,
+ * never in the scoring.
+ * ------------------------------------------------------------------ */
+const DECKS = [
+{
+ id:"counting", chip:"Counting House", title:"Scenes 1–2: Christmas Eve at the Counting House",
+ bank:[
+  {n:"set",type:"mc",q:"What ghost begins Act I with a monologue aside?",
+   opts:["Jacob Marley","The Ghost of Christmas Past","The Ghost of Christmas Present","The Ghost of Christmas Future"],
+   a:0, why:"Marley opens the play by speaking straight to the audience."},
+
+  {n:"set",type:"mc",q:"At the beginning of Act I, Scrooge is in his counting house and is concerned with…",
+   opts:["people who owe him money","Cratchit wanting the day off","signing contracts","picking out something to wear to Christmas dinner"],
+   a:0, why:"Scrooge only cares about money, so he's thinking about who owes him."},
+
+  {n:"set",type:"mc",q:"How is his nephew, Fred, different from Scrooge?",
+   opts:["He loves Christmas, has a good heart, and is happy.","He is even greedier than Scrooge.",
+         "He hates Christmas but loves money.","He is shy and never speaks to Scrooge."],
+   a:0, why:"Fred is Scrooge's opposite: warm, cheerful, and full of Christmas spirit."},
+
+  {n:"set",type:"mc",q:"How does the point of view of Fred compare or contrast with the point of view of Cratchit?",
+   opts:["Fred thinks his uncle is difficult and stubborn, but Cratchit is patient with Scrooge and very forgiving.",
+         "Both of them think that Scrooge is a miserable, old miser.",
+         "Fred thinks that Scrooge is a horrible man and hates him, but Cratchit thinks he is a kind man underneath his hard exterior.",
+         "Cratchit would quit if he could, but stays on because he needs a job. Fred is only kind to Scrooge because he wants his inheritance."],
+   a:0, why:"Fred finds his uncle stubborn but doesn't hate him. Cratchit stays patient and forgiving."},
+
+  {n:"set",type:"mc",q:"When Cratchit tells Fred, “I'll wager your visit has warmed him,” he means…",
+   opts:["Cratchit is betting that Fred's visit to his uncle Scrooge has made Scrooge feel better.",
+         "Cratchit figures that Scrooge's visit to Fred has made Scrooge happy.",
+         "Cratchit decided that Fred should go and visit his Uncle Scrooge.",
+         "Cratchit is adding his opinion on the matter."],
+   a:0, why:"“Wager” means bet, and “warmed him” means cheered him up."},
+
+  {n:"set",type:"mc",q:"What does the “portly gentleman” who comes in after Scrooge's nephew want?",
+   opts:["Donations for the poor","Money Scrooge owes him","A job at the counting house","An invitation to Christmas dinner"],
+   a:0, why:"He and the thin man are collecting money for the poor at Christmas."},
+
+  {n:"set",type:"mc",q:"Who visited Scrooge to request a donation for the destitute?",
+   opts:["the thin man and portly man","two orphans from the workhouse","his nephew, Fred","Cratchit"],
+   a:0, why:"“Destitute” means very poor. The thin man and the portly man ask for donations."},
+
+  {n:"set",type:"mc",q:"Though the thin man and portly man ________ Scrooge to have a heart and give to the poor, Scrooge remained stubborn and bid them good afternoon.",
+   opts:["implored","conveyed","bleaked","gaited"],
+   a:0, why:"“Implored” means begged."},
+
+  {n:"set",type:"mc",q:"What quote best shows that Scrooge is incredibly selfish and cruel?",
+   opts:["“Well if they'd rather die then let them do it, and decrease the surplus population.”",
+         "“I don't make merry on Christmas.”",
+         "“It's a poor excuse for picking a man's pocket every 25th of December.”",
+         "“Because the slightest thing affects them… there's more of gravy than grave about you.”"],
+   a:0, why:"He'd rather poor people die than give them money. That's the cruelest line."},
+
+  {n:"set",type:"mc",q:"On his way home from the office, how did Scrooge react to the falling snowflakes?",
+   opts:["He batted them away with his walking stick.","He brushed them off his coat with disdain.",
+         "He muttered, “Bah! Humbug!”","All are correct."],
+   a:0, why:"He swats the snowflakes away with his walking stick."},
+
+  {n:"set",type:"mc",q:"What did Scrooge do when the boy was singing at his window?",
+   opts:["Smacked his ruler at him","Threw a piece of coal at him","Gave him an apple","Listened to his song"],
+   a:0, why:"Scrooge chases off the boy who's singing a Christmas carol."}
+ ],
+ study:[
+  {h:"Who's who",
+   items:[["Jacob Marley","Scrooge's dead business partner. His ghost opens Act I with a monologue aside to the audience."],
+          ["Bob Cratchit","Scrooge's clerk. Patient with Scrooge and very forgiving."],
+          ["Fred","Scrooge's nephew. Loves Christmas, has a good heart, and is happy. Thinks his uncle is difficult and stubborn."],
+          ["The thin man and the portly man","Visit the counting house to ask for donations for the poor (the destitute)."]]},
+  {h:"What happens",
+   items:[["In the counting house","Scrooge is concerned with people who owe him money."],
+          ["“I'll wager your visit has warmed him”","Cratchit is betting that Fred's visit has made Scrooge feel better."],
+          ["The donation visit","The two men implore (beg) Scrooge to give. He refuses and bids them good afternoon."],
+          ["The cruelest line","“If they'd rather die then let them do it, and decrease the surplus population.”"],
+          ["Walking home","He bats the snowflakes away with his walking stick."],
+          ["The singing boy","Scrooge smacks his ruler at him."]]}
+ ]
+},
+{
+ id:"marley", chip:"Marley's Ghost", title:"Scenes 3–4: Marley's Ghost",
+ bank:[
+  {n:"set",type:"mc",q:"What face appears on his door knocker as he's going to bed?",
+   opts:["Jacob Marley's face","Bob Cratchit's face","His nephew Fred's face","His fiancée's face"],
+   a:0, why:"The knocker turns into the face of his dead partner, Marley."},
+
+  {n:"set",type:"mc",q:"What has Marley's ghost been doing since his death?",
+   opts:["Roaming the Earth bound in chains he made in life.","Resting peacefully in his grave.",
+         "Haunting the counting house every night.","Counting money in the afterlife."],
+   a:0, why:"Marley wanders the Earth wearing the chains he made in life by being greedy."},
+
+  {n:"set",type:"mc",q:"Why was Marley doomed to wander the world?",
+   opts:["Marley had only focused on business and profit, and not the welfare of fellow human beings.",
+         "He stole money from Scrooge.","He forgot to pay his debts before he died.",
+         "He refused to visit his nephew at Christmas."],
+   a:0, why:"He cared about business, not people. That's what made his chains."},
+
+  {n:"set",type:"mc",q:"What was Marley's warning?",
+   opts:["Change his ways or he will be doomed to the same fate as Jacob.",
+         "Lock his doors so no more ghosts can get in.",
+         "Give all his money to Bob Cratchit by morning.",
+         "Stop working on Christmas Day or lose his business."],
+   a:0, why:"Marley warns Scrooge to change his ways so he does not end up like him."},
+
+  {n:"set",type:"tf",q:"Marley's ghost is the first of the three spirits that visit Scrooge.",
+   a:false, why:"Marley comes first to warn him, but the first of the three spirits is the Ghost of Christmas Past."}
+ ],
+ study:[
+  {h:"Marley's ghost",
+   items:[["The door knocker","Turns into Jacob Marley's face as Scrooge goes to bed."],
+          ["Since he died","Roaming the Earth, bound in the chains he made in life."],
+          ["Why","He focused only on business and profit, not the welfare of other people."],
+          ["The warning","Change your ways, or be doomed to the same fate as Marley."]]}
+ ]
+},
+{
+ id:"past", chip:"Christmas Past", title:"Scene 5: The Ghost of Christmas Past",
+ bank:[
+  {n:"set",type:"mc",q:"Who is the first ghost to visit Scrooge?",
+   opts:["Christmas Past","Christmas Present","Christmas Future","Scrooge's father"],
+   a:0, why:"The first of the three spirits is the Ghost of Christmas Past."},
+
+  {n:"set",type:"mc",q:"What was Scrooge's initial attitude toward the first spirit?",
+   opts:["He was scared and unwilling to accompany the spirit.","He was thrilled and couldn't wait to leave.",
+         "He was angry and tried to fight the spirit.","He was bored and fell back asleep."],
+   a:0, why:"At first Scrooge is frightened and doesn't want to go."},
+
+  {n:"set",type:"mc",q:"The Ghost of Christmas Past took Scrooge…",
+   opts:["both of these","neither of these","to his boyhood town","to a warehouse where Scrooge once worked"],
+   a:0, why:"Both: first his boyhood town, then the warehouse where he worked for Fezziwig."},
+
+  {n:"set",type:"mc",q:"What is different about Scrooge when he says, “Remember it? I could walk it with a blindfold”?",
+   opts:["He is excited because he is going to relive something that he enjoys.",
+         "He is nervous because he forgot the way.",
+         "He is angry about going back to his hometown.",
+         "He is tired and wants to go home to bed."],
+   a:0, why:"For the first time, Scrooge sounds happy and excited."},
+
+  {n:"set",type:"mc",q:"Who is Scrooge talking about when he says, “Poor boy!”?",
+   opts:["His past schoolboy-self at school","Tiny Tim","The boy singing at his window","Fred as a child"],
+   a:0, why:"He feels sorry for his younger self, left alone at school."},
+
+  {n:"set",type:"mc",q:"Why did Scrooge cry when Christmas Past showed him his child self?",
+   opts:["He remembered how lonely he was","He remembered how mean he was","He remembered how dumb he was","He remembered how ugly he was"],
+   a:0, why:"Young Scrooge was left alone at school, and seeing that makes him sad."},
+
+  {n:"set",type:"mc",q:"What was Scrooge's sister's name?",
+   opts:["Fan","Belle","Martha","Mary"],
+   a:0, why:"His little sister Fan comes to bring him home from school."},
+
+  {n:"set",type:"mc",q:"When Fan comes to pick up Scrooge, we learn a reason why he may have turned out the way he did. What is this reason?",
+   opts:["Scrooge's father hated him and sent him away.","His sister Fan refused to visit him.",
+         "He was expelled from school for being greedy.","His mother made him work at the warehouse."],
+   a:0, why:"His father sent him away. That rejection helps explain how Scrooge became cold."},
+
+  {n:"set",type:"mc",q:"Who was Fezziwig?",
+   opts:["Scrooge's former employer","Scrooge's nephew","Scrooge's old schoolmaster","Bob Cratchit's son"],
+   a:0, why:"Fezziwig was Scrooge's kind, jolly old boss at the warehouse."},
+
+  {n:"set",type:"mc",q:"What emotion is Scrooge likely feeling as he witnesses his old employer Fezziwig?",
+   opts:["He feels guilt and shame over the way he treats his employee, Bob Cratchit.",
+         "He feels joy and delight over the happy memory.",
+         "He feels sadness over the death of his former employer.",
+         "He feels disgust over the fact that he used to celebrate Christmas."],
+   a:0, why:"Fezziwig was generous to his workers, and Scrooge sees he treats Cratchit badly."},
+
+  {n:"set",type:"mc",q:"Why did Scrooge want to be like Fezziwig?",
+   opts:["He wanted to make people happy","He wanted to be rich like Fezziwig",
+         "He wanted to own a bigger warehouse","He wanted to throw a party for himself"],
+   a:0, why:"Fezziwig made his workers happy, and Scrooge sees that it matters."},
+
+  {n:"set",type:"mc",q:"Who appeared to Scrooge in the final scene from his past?",
+   opts:["his girlfriend","his former boss","his wife","his sister"],
+   a:0, why:"His fiancée, who left him when he became greedy and loved money more than her."}
+ ],
+ study:[
+  {h:"The first spirit",
+   items:[["Who","The Ghost of Christmas Past, the first of the three spirits."],
+          ["Scrooge's first reaction","Scared and unwilling to go with the spirit."],
+          ["Where they go","Both his boyhood town and the warehouse where he once worked."],
+          ["“I could walk it with a blindfold”","Scrooge is excited to relive something he enjoys."]]},
+  {h:"Scrooge as a boy",
+   items:[["“Poor boy!”","He means his past schoolboy self, left at school."],
+          ["Why he cries","He remembers how lonely he was."],
+          ["Fan","His sister, who comes to bring him home."],
+          ["A reason he turned out this way","His father hated him and sent him away."]]},
+  {h:"Fezziwig and after",
+   items:[["Fezziwig","Scrooge's former employer: kind, jolly, and generous."],
+          ["Scrooge watching him","Guilt and shame over the way he treats Bob Cratchit."],
+          ["Why he wants to be like Fezziwig","He wants to make people happy."],
+          ["The final scene from his past","His girlfriend (fiancée), who left him when he became greedy."]]}
+ ]
+},
+{
+ id:"vocab", chip:"Vocabulary", title:"Vocabulary",
+ bank:[
+  {n:"vocab",type:"mc",q:"Which word means “gloomy; ill-tempered”?",
+   opts:["morose","solitary","destitute","void"], a:0, why:"Morose: gloomy, sad, or ill-humored."},
+  {n:"vocab",type:"mc",q:"Which word means “of poor quality; small in amount”?",
+   opts:["meager","dismal","refuge","severe"], a:0, why:"Meager: of poor quality; small in amount."},
+  {n:"vocab",type:"mc",q:"Which word means “depressing, dreary”?",
+   opts:["dismal","symbolism","mourner","loiter"], a:0, why:"Dismal: depressing, dreary."},
+  {n:"vocab",type:"mc",q:"Which word means “harsh”?",
+   opts:["severe","refuge","gloat","dismal"], a:0, why:"Severe: harsh."},
+  {n:"vocab",type:"mc",q:"Which word means “the use of a symbol to represent objects or ideas”?",
+   opts:["symbolism","loiter","meager","benevolence"], a:0, why:"Symbolism: using a symbol to represent objects or ideas."},
+  {n:"vocab",type:"mc",q:"Which word means “a place that provides shelter or protection”?",
+   opts:["refuge","gloat","meager","symbolism"], a:0, why:"Refuge: a place that provides shelter or protection."},
+  {n:"vocab",type:"mc",q:"Which word means “to stand around with no purpose or often permission”?",
+   opts:["loiter","benevolence","meager","gloat"], a:0, why:"Loiter: to stand around with no purpose, often without permission."},
+  {n:"vocab",type:"mc",q:"Which word means “kindness”?",
+   opts:["benevolence","meager","resolute","mourner"], a:0, why:"Benevolence: kindness."},
+  {n:"vocab",type:"mc",q:"Which word means “a person who is sad over the loss of a loved one”?",
+   opts:["mourner","meager","loiter","astonish"], a:0, why:"Mourner: a person who is sad over the loss of a loved one."},
+  {n:"vocab",type:"mc",q:"Which word means “marked by firm determination”?",
+   opts:["resolute","severe","symbolism","mourner"], a:0, why:"Resolute: marked by firm determination."},
+  {n:"vocab",type:"mc",q:"Which word means “amaze”?",
+   opts:["astonish","refuge","benevolence","resolute"], a:0, why:"Astonish: amaze."},
+  {n:"vocab",type:"mc",q:"Which word means “to be concerned with one's success and/or another's misfortune”?",
+   opts:["gloat","refuge","mourner","severe"], a:0, why:"Gloat: to be concerned with your own success or someone else's misfortune."},
+  {n:"vocab",type:"mc",q:"Which word means “begged”?",
+   opts:["implored","conveyed","astonished","loitered"], a:0, why:"Implored: begged."},
+  {n:"vocab",type:"mc",q:"Which word means “people living in complete poverty”?",
+   opts:["destitute","benevolence","solitary","morose"], a:0, why:"Destitute: people living in complete poverty."},
+  {n:"vocab",type:"mc",q:"Which word means “emptiness”?",
+   opts:["void","refuge","gloat","meager"], a:0, why:"Void: emptiness."}
+ ],
+ study:[
+  {h:"The words",
+   items:[["morose","gloomy; ill-tempered (gloomy, sad, or ill-humored)"],
+          ["meager","of poor quality; small in amount"],
+          ["dismal","depressing, dreary"],
+          ["severe","harsh"],
+          ["symbolism","the use of a symbol to represent objects or ideas"],
+          ["refuge","a place that provides shelter or protection"],
+          ["loiter","to stand around with no purpose or often permission"],
+          ["benevolence","kindness"],
+          ["mourner","a person who is sad over the loss of a loved one"],
+          ["resolute","marked by firm determination"],
+          ["astonish","amaze"],
+          ["gloat","to be concerned with one's success and/or another's misfortune"],
+          ["implore","to beg (“implored” = begged)"],
+          ["destitute","people living in complete poverty"],
+          ["void","emptiness"]]}
+ ]
+},
+{
+ id:"drama", chip:"Drama Terms", title:"Drama Terms",
+ bank:[
+  {n:"drama",type:"mc",q:"What is a tragedy?",
+   opts:["a play that ends with the death of the main character","a humorous play that has a light tone and a happy ending",
+         "the written text of the play","a long speech given by one character"], a:0,
+   why:"A tragedy ends with the death of the main character."},
+  {n:"drama",type:"mc",q:"What is a comedy?",
+   opts:["a humorous play that has a light tone and a happy ending","a play that ends with the death of the main character",
+         "a major section of the play usually made up of several scenes","spoken dialog by a character in the play"], a:0,
+   why:"A comedy is humorous, with a light tone and a happy ending."},
+  {n:"drama",type:"mc",q:"What is the script?",
+   opts:["the written text of the play","a long speech given by one character",
+         "a major section of the play usually made up of several scenes","a character who contrasts with another character"], a:0,
+   why:"The script is the written text of the play."},
+  {n:"drama",type:"mc",q:"What is an act?",
+   opts:["a major section of the play usually made up of several scenes",
+         "a subdivision of an act that changes for a new time or location",
+         "the written text of the play","a brief monologue for the audience"], a:0,
+   why:"An act is a major section of the play, usually made up of several scenes."},
+  {n:"drama",type:"mc",q:"What is a scene?",
+   opts:["a subdivision of an act that changes for a new time or location; ends when characters leave the stage",
+         "a major section of the play usually made up of several scenes",
+         "a play that ends with the death of the main character",
+         "spoken dialog by a character in the play"], a:0,
+   why:"A scene is part of an act. It changes for a new time or place."},
+  {n:"drama",type:"mc",q:"What is dialogue?",
+   opts:["spoken dialog by a character in the play","the written text of the play",
+         "a long speech given by one character","a brief monologue for the audience that is unheard by other characters"], a:0,
+   why:"Dialogue is what the characters say in the play."},
+  {n:"drama",type:"mc",q:"What is a monologue?",
+   opts:["a long speech given by one character","spoken dialog by a character in the play",
+         "a character who contrasts with or is opposite of another character","the written text of the play"], a:0,
+   why:"A monologue is a long speech given by one character."},
+  {n:"drama",type:"mc",q:"What is a soliloquy?",
+   opts:["an extended speech given by one character that expresses inner thoughts aloud to himself and the audience",
+         "a brief monologue for the audience that is unheard by other characters on stage",
+         "spoken dialog by a character in the play",
+         "a humorous play that has a light tone and a happy ending"], a:0,
+   why:"A soliloquy is a character thinking out loud, alone, for the audience to hear."},
+  {n:"drama",type:"mc",q:"What is an aside?",
+   opts:["a brief monologue for the audience that is unheard by other characters on stage",
+         "an extended speech given by one character that expresses inner thoughts aloud",
+         "a subdivision of an act","a character who contrasts with another character"], a:0,
+   why:"An aside is a short comment to the audience that the other characters can't hear. Marley opens Act I with one."},
+  {n:"drama",type:"mc",q:"What is a foil?",
+   opts:["a character who contrasts with or is opposite of another character",
+         "a long speech given by one character","the written text of the play",
+         "a play that ends with the death of the main character"], a:0,
+   why:"A foil is a character who is the opposite of another, like cheerful Fred next to grumpy Scrooge."}
+ ],
+ study:[
+  {h:"The terms",
+   items:[["tragedy","a play that ends with the death of the main character"],
+          ["comedy","a humorous play that has a light tone and a happy ending"],
+          ["script","the written text of the play"],
+          ["act","a major section of the play usually made up of several scenes"],
+          ["scene","a subdivision of an act that changes for a new time or location; ends when characters leave the stage"],
+          ["dialogue","spoken dialog by a character in the play"],
+          ["monologue","a long speech given by one character"],
+          ["soliloquy","an extended speech given by one character that expresses inner thoughts aloud to himself and the audience"],
+          ["aside","a brief monologue for the audience that is unheard by other characters on stage"],
+          ["foil","a character who contrasts with or is opposite of another character"]]},
+  {h:"Worth knowing",
+   items:[["Where these came from","The study set showed these definitions as wrong answers, without the terms they go with. The terms here are the standard ones. Check them against the class notes."],
+          ["Seeing them in Act I","Marley's opening speech to the audience is a monologue aside. Fred is a foil for Scrooge."]]}
+ ]
+}
+];
+DECKS.forEach(d => d.bank.forEach(q => q.deck = d.id));
+const DECK_BY = {}; DECKS.forEach(d => DECK_BY[d.id] = d);
+
+/* ----------------------------- state ------------------------------ */
+const $ = id => document.getElementById(id);
+let deck=[], idx=0, pts=0, streak=0, best=0, sel=new Set(), locked=false, missed=[], tripLen=12, isRetry=false;
+let picked = new Set(DECKS.map(d=>d.id));
+
+/* which decks to study: #past in the URL wins, then last choice on this device */
+(function restorePick(){
+  const fromHash = (location.hash||"").replace(/^#/,"").split(",").filter(x=>DECK_BY[x]);
+  if(fromHash.length){ picked = new Set(fromHash); return; }
+  try{
+    const saved = JSON.parse(localStorage.getItem("sc-decks")||"[]").filter(x=>DECK_BY[x]);
+    if(saved.length) picked = new Set(saved);
+  }catch(e){}
+})();
+const pool = () => DECKS.filter(d=>picked.has(d.id)).flatMap(d=>d.bank);
+
+function renderPicker(){
+  const everything = picked.size===DECKS.length;
+  $("picker").innerHTML =
+    '<button class="ghost" data-pick="*" aria-pressed="'+everything+'">Everything</button>' +
+    DECKS.map(d=>'<button class="ghost" data-pick="'+d.id+'" aria-pressed="'+picked.has(d.id)+'">'+d.chip+'</button>').join("");
+  $("picker").querySelectorAll("[data-pick]").forEach(b=>{
+    b.onclick = () => {
+      const id = b.dataset.pick;
+      if(id==="*") picked = new Set(DECKS.map(d=>d.id));
+      else if(picked.has(id)){ if(picked.size>1) picked.delete(id); }   // never leave it empty
+      else picked.add(id);
+      try{ localStorage.setItem("sc-decks", JSON.stringify([...picked])); }catch(e){}
+      renderPicker(); renderModes();
+    };
+  });
+}
+function renderModes(){
+  const n = pool().length;
+  $("lenQuick").textContent = "Quick round · " + Math.min(12,n);
+  $("lenAll").textContent   = "Everything · " + n;
+}
+renderPicker(); renderModes();
+
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const show = id => ["start","play","done","study"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+
+/* theme */
+$("themeBtn").onclick = () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const cur = document.documentElement.getAttribute("data-theme") || (dark?"dark":"light");
+  const next = cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try{ localStorage.setItem("sc-theme", next); }catch(e){}
+};
+try{ const t=localStorage.getItem("sc-theme"); if(t) document.documentElement.setAttribute("data-theme",t); }catch(e){}
+
+/* round length buttons */
+document.querySelectorAll("[data-len]").forEach(b=>{
+  b.onclick = () => {
+    document.querySelectorAll("[data-len]").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    tripLen = +b.dataset.len;
+  };
+});
+
+function startRound(questions){
+  deck = questions;
+  idx=0; pts=0; streak=0; best=0; missed=[];
+  show("play"); render();
+}
+$("playBtn").onclick = () => { isRetry=false; const all=shuffle(pool()); startRound(tripLen? all.slice(0,Math.min(tripLen,all.length)): all); };
+$("againBtn").onclick = () => { isRetry=false; show("start"); };
+$("studyBtn").onclick = $("studyBtn2").onclick = () => { renderStudy(); show("study"); };
+$("backBtn").onclick = () => show("start");
+$("quitBtn").onclick = () => show("start");
+$("retryBtn").onclick = () => { isRetry=true; startRound(shuffle(missed)); };
+
+/* ----------------------------- render ----------------------------- */
+const LABELS = {mc:"Multiple choice", tf:"True or false", multi:"Pick every right answer",
+                type:"Type your answer", spot:"Click every right one"};
+const MULTIPICK = t => t==="multi" || t==="spot";
+const isPunc = t => /^[,;.:!?]+$/.test(t);
+
+function render(){
+  const q = deck[idx];
+  sel = new Set(); locked=false;
+  $("pos").textContent = (idx+1)+" / "+deck.length;
+  $("pts").textContent = pts+" pts";
+  $("bar").style.width = (idx/deck.length*100)+"%";
+  $("streak").classList.toggle("hidden", streak<2);
+  $("streak").textContent = "\u{1F525} "+streak;
+  $("qtype").textContent = LABELS[q.type];
+  $("qtext").textContent = q.q;
+  $("fb").classList.add("hidden");
+  $("submitBtn").classList.remove("hidden");
+  $("nextBtn").classList.add("hidden");
+  $("submitBtn").textContent = "Check";
+  $("hint").classList.toggle("hidden", !q.hint);
+  if(q.hint) $("hint").textContent = q.hint;
+
+  const box = $("opts");
+  box.innerHTML="";
+  box.classList.toggle("tokens", q.type==="spot");
+
+  if(q.type==="type"){
+    const inp = document.createElement("input");
+    inp.type="text"; inp.id="typed"; inp.autocomplete="off"; inp.autocapitalize="off";
+    inp.spellcheck=false; inp.placeholder="Type it here…";
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter") $("submitBtn").click(); });
+    box.appendChild(inp); setTimeout(()=>inp.focus(),50);
+    return;
+  }
+
+  if(q.type==="spot"){
+    q.tokens.forEach((tok,i)=>{
+      const b=document.createElement("button");
+      b.className="opt tok"+(isPunc(tok)?" punc":"");
+      b.dataset.orig=i; b.textContent=tok;
+      b.onclick = ()=>{
+        if(locked) return;
+        sel.has(i)?sel.delete(i):sel.add(i);
+        b.classList.toggle("sel");
+      };
+      box.appendChild(b);
+    });
+    return;
+  }
+
+  const opts = q.type==="tf" ? ["True","False"] : q.opts;
+  q._order = q.type==="tf" ? [0,1] : (q._order && q._order.length===opts.length ? q._order : shuffle(opts.map((_,i)=>i)));
+  q._order.forEach((orig,pos)=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.dataset.orig=orig;
+    b.innerHTML = '<span class="key">'+(pos+1)+'</span><span>'+opts[orig]+'</span>';
+    b.onclick = ()=>{
+      if(locked) return;
+      if(MULTIPICK(q.type)){ sel.has(orig)?sel.delete(orig):sel.add(orig); b.classList.toggle("sel"); }
+      else { sel=new Set([orig]); box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); }
+    };
+    box.appendChild(b);
+  });
+}
+
+function correctSet(q){
+  if(q.type==="tf") return new Set([q.a?0:1]);          // 0 = True, 1 = False
+  if(MULTIPICK(q.type)) return new Set(q.a);
+  return new Set([q.a]);
+}
+const norm = s => s.toLowerCase().replace(/[^a-z]/g,"");
+
+$("submitBtn").onclick = () => {
+  if(locked) return;
+  const q = deck[idx];
+  let ok=false;
+  if(q.type==="type"){
+    const v = norm($("typed").value);
+    if(!v) return;
+    ok = q.accept.some(a=>norm(a)===v || (v.length>4 && norm(a).startsWith(v)));
+    $("typed").disabled = true;
+  } else {
+    if(!sel.size) return;
+    const want = correctSet(q);
+    ok = sel.size===want.size && [...sel].every(x=>want.has(x));
+    $("opts").querySelectorAll(".opt").forEach(b=>{
+      const o=+b.dataset.orig; b.disabled=true; b.classList.remove("sel");
+      if(want.has(o)) b.classList.add("right");
+      else if(sel.has(o)) b.classList.add("wrong");
+    });
+  }
+  locked=true;
+  if(ok){
+    streak++; best=Math.max(best,streak);
+    const bonus = streak>=3 ? 5 : 0;
+    pts += 10 + bonus;
+    $("fb").className="feedback";
+    $("fbTitle").textContent = bonus ? "Correct! +"+(10+bonus)+" (streak bonus)" : "Correct! +10";
+  } else {
+    streak=0;
+    missed.push(q);
+    $("fb").className="feedback no";
+    $("fbTitle").textContent = "Not quite.";
+  }
+  $("fbWhy").textContent = q.why;
+  $("fb").classList.remove("hidden");
+  $("pts").textContent = pts+" pts";
+  $("streak").classList.toggle("hidden", streak<2);
+  $("streak").textContent = "\u{1F525} "+streak;
+  $("submitBtn").classList.add("hidden");
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent = idx===deck.length-1 ? "See results →" : "Next →";
+  $("nextBtn").focus();
+};
+
+$("nextBtn").onclick = () => {
+  idx++;
+  if(idx>=deck.length) finish(); else render();
+};
+
+function finish(){
+  $("bar").style.width="100%";
+  const total = deck.length, right = total - missed.length;
+  const pct = Math.round(right/total*100);
+  $("finalScore").textContent = right+" / "+total;
+  $("doneLine").textContent = pts+" points · best streak "+best+" · "+pct+"%";
+  $("doneTitle").textContent =
+    pct===100 ? (isRetry?"Cleaned them up!":"Perfect round!") :
+    pct>=80 ? "Strong round!" :
+    pct>=60 ? "Good start — keep going." : "Let's run it again.";
+  const used = [...new Set(deck.map(q=>q.deck))];
+  if(used.length>1){
+    $("byDeck").textContent = used.map(id=>{
+      const qs=deck.filter(q=>q.deck===id), miss=missed.filter(q=>q.deck===id).length;
+      return DECK_BY[id].chip+"  "+(qs.length-miss)+"/"+qs.length;
+    }).join("   ·   ");
+    $("byDeck").classList.remove("hidden");
+  } else $("byDeck").classList.add("hidden");
+  const box=$("missedBox"), list=$("missedList");
+  if(missed.length){
+    list.innerHTML = missed.map(q=>"<li>"+(used.length>1?'<span class="who">'+DECK_BY[q.deck].chip+"</span>":"")+"<b>"+q.q+"</b><br>"+q.why+"</li>").join("");
+    box.classList.remove("hidden");
+    $("retryBtn").classList.remove("hidden");
+    $("retryBtn").textContent = "Retry the "+missed.length+" miss"+(missed.length>1?"es":"");
+  } else {
+    box.classList.add("hidden");
+    $("retryBtn").classList.add("hidden");
+  }
+  show("done");
+}
+
+/* keyboard: 1-9 pick (not on click-the-word questions), Enter check/next */
+document.addEventListener("keydown", e=>{
+  if($("play").classList.contains("hidden")) return;
+  if(e.target.tagName==="INPUT") return;
+  if(/^[1-9]$/.test(e.key)){
+    if(deck[idx] && deck[idx].type==="spot") return;
+    const b=$("opts").querySelectorAll(".opt")[+e.key-1];
+    if(b && !b.disabled){ b.click(); e.preventDefault(); }
+  } else if(e.key==="Enter"){
+    (locked ? $("nextBtn") : $("submitBtn")).click(); e.preventDefault();
+  }
+});
+
+/* ----------------------------- study ------------------------------ */
+function renderStudy(){
+  const ds = DECKS.filter(d=>picked.has(d.id));
+  $("studyBody").innerHTML = ds.map(d=>
+    (ds.length>1 ? '<h2 class="deckhead">'+d.title+"</h2>" : "") +
+    d.study.map(sec=>
+      "<h3>"+sec.h+"</h3><dl>"+sec.items.map(it=>
+        "<dt>"+it[0]+"</dt><dd>"+it[1]+
+        (it[2]?'<div class="tags">'+it[2].map(t=>'<span class="tag">'+t+'</span>').join("")+'</div>':"")+
+        "</dd>").join("")+"</dl>"
+    ).join("")
+  ).join("");
+}
+</script>
+<script>
+/* falling snow, decoration only */
+(function(){ const s=document.getElementById("snow"); for(let i=0;i<40;i++){ const f=document.createElement("div");
+  f.className="flake"; f.textContent="\u2744"; f.style.left=Math.random()*100+"vw"; f.style.fontSize=(8+Math.random()*12)+"px";
+  f.style.animationDuration=(8+Math.random()*12)+"s"; f.style.animationDelay=(-Math.random()*20)+"s"; s.appendChild(f);} })();
+</script>
+</body>
+</html>

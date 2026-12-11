@@ -1,0 +1,8 @@
+.DS_Store
+
+# Source material - never publish (screenshots of the class study set)
+source/
+
+# Working notes stay local, same as the other quizzes - the repo is the game
+CLAUDE.md
+docs/
